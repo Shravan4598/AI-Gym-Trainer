@@ -71,11 +71,11 @@ The core real-time pipeline: webcam in, annotated frame out, metrics and databas
 
 ```mermaid
 flowchart LR
-    A["Video Input<br/>Streamlit WebRTC"] --> B["Video Processor Class"]
-    B --> C["Detector Class<br/>MediaPipe Model"]
+    A["Video Input - Streamlit WebRTC"] --> B["Video Processor Class"]
+    B --> C["Detector Class - MediaPipe Model"]
     C --> D["Frame Output"]
     D --> E["Frame Update"]
-    D --> F["Metrics Update<br/>Goal Progress<br/>DB Operations"]
+    D --> F["Metrics Update - Goal Progress - DB Operations"]
 ```
 
 | Stage | What happens |
@@ -93,11 +93,11 @@ This extends the video pipeline with a **UI reflection** step: the updated frame
 
 ```mermaid
 flowchart LR
-    A["Video Input<br/>Streamlit WebRTC"] --> B["Video Processor Class"]
-    B --> C["Detector Class<br/>MediaPipe Model"]
+    A["Video Input - Streamlit WebRTC"] --> B["Video Processor Class"]
+    B --> C["Detector Class - MediaPipe Model"]
     C --> D["Frame Output"]
     D --> E["Frame Update"]
-    D --> F["Metrics Update<br/>Goal Progress<br/>DB Operations"]
+    D --> F["Metrics Update - Goal Progress - DB Operations"]
     E --> A
     F --> G["Reflects to UI"]
 ```
@@ -113,40 +113,20 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    subgraph Client["Browser"]
-        CAM["Webcam"]
-        UI["Streamlit UI"]
-    end
-
-    subgraph Vision["Computer Vision"]
-        RTC["Streamlit WebRTC"]
-        VP["Exercise Video Processor"]
-        MP["MediaPipe Pose Landmarker"]
-    end
-
-    subgraph Logic["Rule-Based Exercise Detection"]
-        BASE["BaseExercise"]
-        DET["Detectors<br/>Squat, Push-up, Bicep Curl,<br/>Lunges, Shoulder Press"]
-    end
-
-    subgraph Services["Services"]
-        MET["Metrics Tracking"]
-        REPO["Exercise Repository"]
-        AUTH["Login Wall"]
-        LLM["LLM Coaching"]
-        TTS["TTS Voice Pipeline"]
-    end
-
-    DB[("SQLite<br/>data.db")]
-
-    CAM --> RTC --> VP --> MP
-    MP --> DET
-    BASE -.-> DET
+    CAM["Webcam"] --> RTC["Streamlit WebRTC"]
+    RTC --> VP["Exercise Video Processor"]
+    VP --> MP["MediaPipe Pose Landmarker"]
+    MP --> DET["Exercise Detectors - rule based"]
+    BASE["BaseExercise"] --> DET
     DET --> VP
-    VP --> UI
-    VP --> MET --> REPO --> DB
-    MET --> LLM --> TTS --> UI
-    AUTH --> UI
+    VP --> UI["Streamlit UI"]
+    VP --> MET["Metrics Tracking"]
+    MET --> REPO["Exercise Repository"]
+    REPO --> DB["SQLite database"]
+    MET --> LLM["LLM Coaching"]
+    LLM --> TTS["TTS Voice Pipeline"]
+    TTS --> UI
+    AUTH["Login Wall"] --> UI
 ```
 
 ### How the pieces fit together
@@ -190,7 +170,7 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-    S([Start]) --> L["Log in"]
+    S["Start"] --> L["Log in"]
     L --> E["Select exercise"]
     E --> C["Start webcam stream"]
     C --> P["Pose tracking on live frames"]
@@ -200,7 +180,7 @@ flowchart TD
     V --> D["Save workout data to SQLite"]
     A --> D
     D --> H["Review history and goal progress"]
-    H --> X([End])
+    H --> X["End"]
 ```
 
 ---
